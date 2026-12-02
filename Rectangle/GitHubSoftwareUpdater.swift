@@ -116,7 +116,7 @@ final class GitHubSoftwareUpdater {
     }
 
     var currentVersionString: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "2.1.3-custom"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "2.1.4-custom"
     }
 
     var currentBuildString: String {
