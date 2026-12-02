@@ -1,12 +1,12 @@
 {
-  "originHash" : "1a06c4ab98081b57489123c163aa9d76ba1211a58e7fafdcc33d5286337058ae",
+  "originHash" : "3460fe3bb50d172904f5a4c730d4658fdd4e413957ce4e03958da95256c19ea8",
   "pins" : [
     {
       "identity" : "masshortcut",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/rxhanson/MASShortcut",
       "state" : {
-        "revision" : "2f9fbb3f959b7a683c6faaf9638d22afad37a235"
+        "revision" : "b92c12ab2af951fb093b038320639b4b30df51de"
       }
     }
   ],

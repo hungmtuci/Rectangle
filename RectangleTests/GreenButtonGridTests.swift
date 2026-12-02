@@ -385,9 +385,9 @@ final class GreenButtonGridTests: XCTestCase {
 
     @MainActor
     func testOptimizationsDiagnosticsAndViewModelObserverDeinit() {
-        if !WindowAnimationDiagnostics.enabled {
+        if !DiagnosticTrace.enabled {
             var didEvaluateFields = false
-            WindowAnimationDiagnostics.event(
+            DiagnosticTrace.event(
                 { () -> String in
                     didEvaluateFields = true
                     return "unused-event"
@@ -746,9 +746,9 @@ struct GreenButtonGridTests {
     }
 
     @Test @MainActor func optimizationsDiagnosticsAndViewModelObserverDeinit() {
-        if !WindowAnimationDiagnostics.enabled {
+        if !DiagnosticTrace.enabled {
             var didEvaluateFields = false
-            WindowAnimationDiagnostics.event(
+            DiagnosticTrace.event(
                 { () -> String in
                     didEvaluateFields = true
                     return "unused-event"

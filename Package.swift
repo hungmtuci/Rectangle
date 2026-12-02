@@ -12,7 +12,7 @@ let package = Package(
         .executable(name: "Rectangle", targets: ["Rectangle"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rxhanson/MASShortcut", revision: "2f9fbb3f959b7a683c6faaf9638d22afad37a235")
+        .package(url: "https://github.com/rxhanson/MASShortcut", revision: "b92c12ab2af951fb093b038320639b4b30df51de")
     ],
     targets: [
         .executableTarget(
@@ -52,11 +52,27 @@ let package = Package(
             path: "RectangleTests",
             exclude: [
                 "Info.plist",
-                "RectangleTests.swift",
-                "GridTilingTests.swift",
+                "BandTilingTests.swift",
+                "BlurMaterialTests.swift",
+                "CooperativeResizeExecutionTests.swift",
+                "CooperativeResizeTests.swift",
+                "DefaultsAndConfigTests.swift",
                 "DisplayTransferTests.swift",
+                "EnhancedUITests.swift",
+                "GridTilingTests.swift",
+                "HalfSplitCornerCalculationTests.swift",
+                "JSONDefaultTests.swift",
+                "NewWindowActionTests.swift",
+                "ScreenAndDisplayTests.swift",
                 "ShortcutRecordingObserverTests.swift",
-                "JSONDefaultTests.swift"
+                "ShortcutTests.swift",
+                "SnappingTests.swift",
+                "StackAndOverlapTests.swift",
+                "TodoModeTests.swift",
+                "VerticalActionTests.swift",
+                "WindowAnimationTests.swift",
+                "WindowCalculationTests.swift",
+                "WindowSizeConstraintTests.swift"
             ],
             sources: [
                 "GreenButtonGridTests.swift"

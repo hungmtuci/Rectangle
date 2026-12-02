@@ -10,6 +10,7 @@ RECTANGLE_VERSION="${RECTANGLE_VERSION:-2.1.3-custom}"
 RECTANGLE_BUILD="${RECTANGLE_BUILD:-115}"
 
 SKIP_INSTALL=1
+UNIVERSAL_BUILD=1
 for arg in "$@"; do
     case "${arg}" in
         --install)
@@ -17,6 +18,9 @@ for arg in "$@"; do
             ;;
         --skip-install)
             SKIP_INSTALL=1
+            ;;
+        --native)
+            UNIVERSAL_BUILD=0
             ;;
     esac
 done
@@ -27,19 +31,33 @@ if [[ -d "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk" ]]; then
     export SDKROOT="/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk"
 fi
 
-echo "=== [1/5] Building ${APP_NAME} v${RECTANGLE_VERSION} (${RECTANGLE_BUILD}) via SwiftPM ==="
+BUILD_SYS_ARGS=()
 if swift build --help 2>&1 | grep -q -- "--build-system"; then
-    swift build --build-system native -c release --product "${APP_NAME}"
-    BIN_DIR="$(swift build --build-system native -c release --show-bin-path)"
-else
-    swift build -c release --product "${APP_NAME}"
-    BIN_DIR="$(swift build -c release --show-bin-path)"
+    BUILD_SYS_ARGS=(--build-system native)
 fi
-EXECUTABLE_PATH="${BIN_DIR}/${APP_NAME}"
 
-if [[ ! -f "${EXECUTABLE_PATH}" ]]; then
-    echo "Error: Release binary not found at ${EXECUTABLE_PATH}" >&2
-    exit 1
+echo "=== [1/5] Building ${APP_NAME} v${RECTANGLE_VERSION} (${RECTANGLE_BUILD}) via SwiftPM ==="
+if [[ "${UNIVERSAL_BUILD}" == "1" ]]; then
+    swift build "${BUILD_SYS_ARGS[@]}" -c release --arch arm64 --product "${APP_NAME}"
+    swift build "${BUILD_SYS_ARGS[@]}" -c release --arch x86_64 --product "${APP_NAME}"
+    ARM64_BIN_DIR="$(swift build "${BUILD_SYS_ARGS[@]}" -c release --arch arm64 --show-bin-path)"
+    X86_64_BIN_DIR="$(swift build "${BUILD_SYS_ARGS[@]}" -c release --arch x86_64 --show-bin-path)"
+    ARM64_EXEC="${ARM64_BIN_DIR}/${APP_NAME}"
+    X86_64_EXEC="${X86_64_BIN_DIR}/${APP_NAME}"
+    if [[ ! -f "${ARM64_EXEC}" || ! -f "${X86_64_EXEC}" ]]; then
+        echo "Error: Universal release slices not found (${ARM64_EXEC}, ${X86_64_EXEC})" >&2
+        exit 1
+    fi
+    BIN_DIR="${ARM64_BIN_DIR}"
+    EXECUTABLE_PATH="${ARM64_EXEC}"
+else
+    swift build "${BUILD_SYS_ARGS[@]}" -c release --product "${APP_NAME}"
+    BIN_DIR="$(swift build "${BUILD_SYS_ARGS[@]}" -c release --show-bin-path)"
+    EXECUTABLE_PATH="${BIN_DIR}/${APP_NAME}"
+    if [[ ! -f "${EXECUTABLE_PATH}" ]]; then
+        echo "Error: Release binary not found at ${EXECUTABLE_PATH}" >&2
+        exit 1
+    fi
 fi
 
 echo "=== [2/5] Assembling ${APP_NAME}.app bundle structure ==="
@@ -47,7 +65,11 @@ rm -rf "${APP_BUNDLE}"
 mkdir -p "${APP_BUNDLE}/Contents/MacOS"
 mkdir -p "${APP_BUNDLE}/Contents/Resources"
 
-cp "${EXECUTABLE_PATH}" "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
+if [[ "${UNIVERSAL_BUILD}" == "1" ]]; then
+    /usr/bin/lipo -create "${ARM64_EXEC}" "${X86_64_EXEC}" -output "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
+else
+    cp "${EXECUTABLE_PATH}" "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
+fi
 /usr/bin/strip -x "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}" 2>/dev/null || true
 chmod +x "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
 
